@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>학교폭력 예방 서약 & 인지 진단 통합 관리 시스템</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { DEFAULT: '#1B2A4C', light: '#2E4066', dark: '#111B33' },
+            gold: { DEFAULT: '#C99A3E', soft: '#EADCB8', dark: '#9B7428' },
+            paper: { DEFAULT: '#FAF7EF', warm: '#F3EDDD' },
+            sage: { DEFAULT: '#4F8F6D', bg: '#E5F1EA', dark: '#2D5941' },
+            coral: { DEFAULT: '#C9524B', bg: '#FBE9E7', dark: '#8C312A' },
+            amber: { DEFAULT: '#B98420', bg: '#F7EBD3' },
+            ink: { DEFAULT: '#1A2233', soft: '#5B6478' }
+          },
+          fontFamily: {
+            sans: ['Noto Sans KR', 'sans-serif'],
+            batang: ['Gowun Batang', 'serif'],
+            hand: ['Gaegu', 'cursive']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF7EF;
+      background-image: radial-gradient(circle at 1px 1px, rgba(27,42,76,0.06) 1px, transparent 0);
+      background-size: 22px 22px;
+    }
+    
+    .card-frame {
+      position: relative;
+      background: #ffffff;
+      border: 1px solid rgba(27,42,76,0.18);
+      box-shadow: 0 10px 25px -5px rgba(27,42,76,0.05), 0 8px 10px -6px rgba(27,42,76,0.01);
+    }
+
+    .corner {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-color: #C99A3E;
+      border-style: solid;
+      pointer-events: none;
+    }
+    .corner.tl { top: 8px; left: 8px; border-width: 2px 0 0 2px; }
+    .corner.tr { top: 8px; right: 8px; border-width: 2px 2px 0 0; }
+    .corner.bl { bottom: 8px; left: 8px; border-width: 0 0 2px 2px; }
+    .corner.br { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; }
+
+    @keyframes stampIn {
+      0% { transform: scale(2.5) rotate(-14deg); opacity: 0; }
+      60% { transform: scale(0.92) rotate(-14deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-14deg); opacity: 1; }
+    }
+    .seal-animate {
+      animation: stampIn 0.55s cubic-bezier(0.2, 0.8, 0.3, 1.2) forwards;
+    }
+
+    /* Custom Scrollbar for tables */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #FAF7EF; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
+</head>
+<body class="font-sans text-ink min-h-screen flex flex-col justify-between p-3 sm:p-6">
+
+  <div class="max-w-5xl mx-auto w-full flex-grow flex flex-col">
+    
+    <!-- TOP NAVIGATION BAR -->
+    <header class="flex flex-wrap items-center justify-between pb-4 mb-6 border-b border-navy/15 gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-navy text-gold-soft flex items-center justify-center font-batang font-bold text-lg shadow-sm">
+          校
+        </div>
+        <div>
+          <h1 class="font-batang font-bold text-lg sm:text-xl text-navy flex items-center gap-2">
+            학교폭력 예방 서약 &amp; 인지 진단
+            <span id="syncBadge" class="inline-flex items-center px-2 py-0.5 rounded text-xs font-normal bg-emerald-100 text-emerald-800 border border-emerald-300">
+              <i class="fa-solid fa-cloud-check mr-1 text-[10px]"></i> 실시간 연동
+            </span>
+          </h1>
+          <p class="text-xs text-ink-soft">학생 서약·진단 및 교사/업무담당자 맞춤형 분석 시스템</p>
+        </div>
+      </div>
+
+      <!-- MODE TOGGLE SWITCH -->
+      <div class="flex items-center bg-paper-warm p-1 rounded-lg border border-navy/10 text-xs font-medium">
+        <button id="navStudentBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md transition-all bg-navy text-white shadow-sm font-semibold">
+          <i class="fa-solid fa-user-graduate"></i> 학생용 화면
+        </button>
+        <button id="navTeacherBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-ink-soft hover:text-navy transition-all">
+          <i class="fa-solid fa-user-tie"></i> 업무담당자 / 교사 관제
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-grow">
+
+      <!-- ========================================================================= -->
+      <!-- SECTION 1: STUDENT FLOW (학생용 화면) -->
+      <!-- ========================================================================= -->
+      <div id="studentContainer" class="max-w-2xl mx-auto">
+        
+        <!-- STEP 1: PLEDGE FORM & STUDENT INFO -->
+        <section id="stepPledge" class="card-frame rounded-lg p-6 sm:p-9 mb-6">
+          <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+          
+          <div class="flex justify-between items-start mb-2">
+            <span class="text-xs tracking-widest font-bold text-gold uppercase">Student Pledge</span>
+            <span class="text-xs text-navy/60 font-semibold">1단계 / 3단계</span>
+          </div>
+          
+          <h2 class="font-batang font-bold text-2xl text-navy mb-1">학교폭력 예방 서약서</h2>
+          <p class="text-xs sm:text-sm text-ink-soft mb-6">인적사항을 입력하고 아래 서약 내용을 정독한 뒤 서명해 주세요.</p>
+
+          <!-- Input Fields -->
+          <div class="grid grid-cols-2 gap-3 mb-6 bg-paper-warm/50 p-4 rounded-lg border border-navy/10">
+            <div class="col-span-2">
+              <label class="block text-xs font-semibold text-ink-soft mb-1">학교명 <span class="text-coral">*</span></label>
+              <input id="fSchool" type="text" placeholder="예: 평화중학교" class="w-full text-sm px-3 py-2 bg-white border border-navy/20 rounded-md outline-none focus:border-gold">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-ink-soft mb-1">학년 <span class="text-coral">*</span></label>
+              <select id="fGrade" class="w-full text-sm px-3 py-2 bg-white border border-navy/20 rounded-md outline-none focus:border-gold">
+                <option value="">선택</option>
+                <option value="1">1학년</option>
+                <option value="2">2학년</option>
+                <option value="3">3학년</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-ink-soft mb-1">반 <span class="text-coral">*</span></label>
+              <input id="fClass" type="number" min="1" placeholder="예: 3" class="w-full text-sm px-3 py-2 bg-white border border-navy/20 rounded-md outline-none focus:border-gold">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-ink-soft mb-1">번호 <span class="text-coral">*</span></label>
+              <input id="fNumber" type="number" min="1" placeholder="예: 15" class="w-full text-sm px-3 py-2 bg-white border border-navy/20 rounded-md outline-none focus:border-gold">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-ink-soft mb-1">이름 <span class="text-coral">*</span></label>
+              <input id="fName" type="text" maxlength="12" placeholder="예: 김민우" class="w-full text-sm px-3 py-2 bg-white border border-navy/20 rounded-md outline-none focus:border-gold">
+            </div>
+          </div>
+
+          <!-- Pledge Points -->
+          <div class="space-y-3 my-6">
+            <div class="flex items-start gap-3 p-2.5 rounded border-b border-navy/10 text-sm">
+              <span class="w-5 h-5 rounded-full bg-sage-bg text-sage font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <span>나는 친구를 말이나 행동으로 괴롭히거나 따돌리지 않겠습니다.</span>
+            </div>
+            <div class="flex items-start gap-3 p-2.5 rounded border-b border-navy/10 text-sm">
+              <span class="w-5 h-5 rounded-full bg-sage-bg text-sage font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <span>나는 학교폭력을 목격하면 방관하지 않고 선생님이나 보호자, 117에 알리겠습니다.</span>
+            </div>
+            <div class="flex items-start gap-3 p-2.5 rounded border-b border-navy/10 text-sm">
+              <span class="w-5 h-5 rounded-full bg-sage-bg text-sage font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+              <span>나는 메신저, SNS 등 온라인 공간에서도 상대방을 존중하고 사이버폭력을 하지 않겠습니다.</span>
+            </div>
+            <div class="flex items-start gap-3 p-2.5 rounded border-b border-navy/10 text-sm">
+              <span class="w-5 h-5 rounded-full bg-sage-bg text-sage font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">4</span>
+              <span>나는 나와 다른 의견과 생김새를 가진 친구를 차별 없이 대하겠습니다.</span>
+            </div>
+            <div class="flex items-start gap-3 p-2.5 rounded text-sm">
+              <span class="w-5 h-5 rounded-full bg-sage-bg text-sage font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">5</span>
+              <span>나는 어려움을 겪고 있는 친구를 발견하면 따뜻하게 다가가 함께하겠습니다.</span>
+            </div>
+          </div>
+
+          <!-- Signature Preview -->
+          <div class="mb-5">
+            <label class="block text-xs font-semibold text-ink-soft mb-1">전자 서명 확인</label>
+            <div id="signPreview" class="min-h-[48px] border-b-2 border-navy/30 flex items-end pb-1 px-2">
+              <span class="text-ink-soft/40 text-xs">이름을 입력하면 흘림체 서명이 표시됩니다.</span>
+            </div>
+          </div>
+
+          <!-- Agreement Checkbox -->
+          <label class="flex items-start gap-2.5 cursor-pointer mb-6 text-xs sm:text-sm text-ink-soft leading-relaxed">
+            <input type="checkbox" id="agreeCheck" class="mt-1 w-4 h-4 accent-sage">
+            <span>위 인적사항이 정확하며, 다섯 가지 예방 약속을 반드시 지킬 것을 서약합니다.</span>
+          </label>
+
+          <button id="btnSign" disabled class="w-full py-3.5 bg-navy text-white rounded-lg font-medium text-sm disabled:bg-gray-300 disabled:cursor-not-allowed hover:bg-navy-light transition-colors">
+            서약서 제출 및 완료
+          </button>
+        </section>
+
+        <!-- STEP 2: STAMP / SIGNED SEAL SCREEN -->
+        <section id="stepSigned" class="card-frame rounded-lg p-8 sm:p-12 mb-6 hidden text-center">
+          <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+          
+          <div class="flex flex-col items-center justify-center">
+            <svg class="w-32 h-32 seal-animate mb-6" viewBox="0 0 140 140">
+              <defs><path id="sealCircle" d="M 70,70 m -52,0 a 52,52 0 1,1 104,0 a 52,52 0 1,1 -104,0" /></defs>
+              <circle cx="70" cy="70" r="60" fill="none" stroke="#C9524B" stroke-width="2.5"/>
+              <circle cx="70" cy="70" r="52" fill="none" stroke="#C9524B" stroke-width="1.2"/>
+              <text font-family="'Gowun Batang',serif" font-size="10.5" fill="#C9524B" letter-spacing="2">
+                <textPath href="#sealCircle" startOffset="2%">학교폭력 없는 우리 학교 · 함께 지켜요 ·</textPath>
+              </text>
+              <text x="70" y="66" text-anchor="middle" font-family="'Gowun Batang',serif" font-size="24" font-weight="700" fill="#C9524B">서약 완료</text>
+              <text x="70" y="86" text-anchor="middle" font-family="'Noto Sans KR',sans-serif" font-size="9" font-weight="500" fill="#C9524B">ACCEPTED</text>
+            </svg>
+
+            <h2 class="font-batang font-bold text-2xl text-navy mb-2">학교폭력 예방 서약 완료</h2>
+            <p id="signedMsg" class="text-sm text-ink-soft mb-8 leading-relaxed max-w-md"></p>
+            
+            <button id="btnStartQuiz" class="w-full max-w-md py-3.5 bg-navy text-white rounded-lg font-medium text-sm hover:bg-navy-light transition-colors shadow-md">
+              2단계: 학교폭력 인지 진단 퀴즈 (20문항) 시작
+            </button>
+          </div>
+        </section>
+
+        <!-- STEP 3: QUIZ SCREEN -->
+        <section id="stepQuiz" class="hidden">
+          <!-- Progress dots -->
+          <div id="quizProgressDots" class="flex justify-center gap-1.5 mb-4 flex-wrap"></div>
+
+          <div class="card-frame rounded-lg p-6 sm:p-8 mb-6">
+            <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+            
+            <div class="flex justify-between items-center mb-3">
+              <span id="qEyebrow" class="text-xs font-semibold text-gold">문제 1 / 20</span>
+              <span class="text-xs bg-paper-warm px-2 py-0.5 rounded text-navy/70">객관식</span>
+            </div>
+
+            <h3 id="qText" class="font-batang font-bold text-lg sm:text-xl text-navy mb-6 leading-snug"></h3>
+
+            <div id="qOptionsWrap" class="space-y-2.5 mb-6"></div>
+
+            <div id="qFeedback" class="hidden rounded-lg p-4 text-xs sm:text-sm leading-relaxed mb-4"></div>
+
+            <button id="btnNextQ" class="hidden w-full py-3 bg-navy text-white rounded-lg font-medium text-sm hover:bg-navy-light transition-all">
+              다음 문제로 이동 <i class="fa-solid fa-arrow-right ml-1"></i>
+            </button>
+          </div>
+        </section>
+
+        <!-- STEP 4: STUDENT RESULT SCREEN -->
+        <section id="stepResult" class="card-frame rounded-lg p-6 sm:p-9 mb-6 hidden">
+          <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+          
+          <div class="text-center mb-6">
+            <span class="text-xs tracking-widest font-bold text-gold uppercase">Diagnosis Result</span>
+            <h2 class="font-batang font-bold text-2xl text-navy mt-1">나의 학교폭력 인지지수</h2>
+          </div>
+
+          <div class="bg-paper-warm/60 rounded-xl p-6 text-center border border-navy/10 mb-6">
+            <div class="font-batang font-bold text-5xl text-navy mb-1">
+              <span id="resScore">0</span><span class="text-lg text-ink-soft font-sans"> / 20점</span>
+            </div>
+            <div id="resBadge" class="inline-block mt-2 px-4 py-1 rounded-full text-xs font-bold"></div>
+            
+            <!-- Index Bar -->
+            <div class="mt-5 max-w-sm mx-auto">
+              <div class="h-2.5 bg-navy/10 rounded-full overflow-hidden">
+                <div id="resBarFill" class="h-full bg-sage transition-all duration-700 w-0"></div>
+              </div>
+              <div class="flex justify-between text-xs text-ink-soft mt-1.5 font-medium">
+                <span>인지지수</span>
+                <span id="resPct">0%</span>
+              </div>
+            </div>
+
+            <p id="resMsg" class="text-xs sm:text-sm text-ink-soft mt-4 leading-relaxed"></p>
+          </div>
+
+          <!-- Student ID Badge Card -->
+          <div class="bg-navy text-gold-soft rounded-lg p-4 flex items-center gap-4 mb-6 shadow-sm">
+            <div id="resInitial" class="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center font-hand text-2xl font-bold shrink-0"></div>
+            <div>
+              <p id="resName" class="font-bold text-white text-base"></p>
+              <p id="resSub" class="text-xs text-gold-soft/80 mt-0.5"></p>
+            </div>
+          </div>
+
+          <p id="resSaveStatus" class="text-xs text-center text-ink-soft mb-6 flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-spinner fa-spin"></i> 선생님 데이터베이스로 연동 저장을 진행하고 있습니다...
+          </p>
+
+          <div class="flex gap-3">
+            <button id="btnRetryQuiz" class="flex-1 py-3 border border-navy/20 rounded-lg text-navy text-sm font-medium hover:bg-paper-warm transition-colors">
+              <i class="fa-solid fa-rotate-right mr-1"></i> 퀴즈 다시 풀기
+            </button>
+            <button id="btnGoTeacherNotice" class="flex-1 py-3 bg-navy text-white rounded-lg text-sm font-medium hover:bg-navy-light transition-colors">
+              교사 확인 완료 보기
+            </button>
+          </div>
+        </section>
+
+      </div>
+
+
+      <!-- ========================================================================= -->
+      <!-- SECTION 2: TEACHER / STAFF DASHBOARD (업무담당자 및 담임교사 화면) -->
+      <!-- ========================================================================= -->
+      <div id="teacherContainer" class="hidden max-w-5xl mx-auto space-y-6">
+        
+        <!-- TEACHER AUTH GATE -->
+        <section id="teacherGate" class="card-frame rounded-lg p-6 sm:p-10 max-w-md mx-auto text-center">
+          <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+          
+          <div class="w-12 h-12 rounded-full bg-navy/10 text-navy flex items-center justify-center text-xl mx-auto mb-4">
+            <i class="fa-solid fa-lock"></i>
+          </div>
+          <h2 class="font-batang font-bold text-xl text-navy mb-1">담당 교사 및 업무담당자 인증</h2>
+          <p class="text-xs text-ink-soft mb-6">학생들의 제출 결과 및 기준점수 이하 목록을 조회하려면 확인번호를 입력해 주세요.</p>
+
+          <div class="mb-4 text-left">
+            <label class="block text-xs font-semibold text-ink-soft mb-1">확인 비밀번호 (기본값: 0000)</label>
+            <input id="teacherPassInput" type="password" placeholder="비밀번호 입력" class="w-full text-center text-lg font-bold tracking-widest px-3 py-2.5 bg-paper border border-navy/30 rounded-md outline-none focus:border-gold">
+          </div>
+
+          <button id="btnTeacherAuth" class="w-full py-3 bg-navy text-white rounded-lg font-medium text-sm hover:bg-navy-light transition-colors mb-3">
+            관제 시스템 접속
+          </button>
+          <button id="btnBackToStudent" class="text-xs text-ink-soft underline hover:text-navy">
+            학생용 화면으로 돌아가기
+          </button>
+        </section>
+
+        <!-- DASHBOARD MAIN PANEL (When authenticated) -->
+        <div id="teacherDashboard" class="hidden space-y-6">
+          
+          <!-- DASHBOARD HEADER & TAB BAR -->
+          <div class="card-frame rounded-lg p-5 sm:p-6">
+            <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+            
+            <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-navy/10">
+              <div>
+                <span class="text-xs tracking-widest font-bold text-gold uppercase">Staff Control Dashboard</span>
+                <h2 class="font-batang font-bold text-xl text-navy flex items-center gap-2">
+                  학생 진단 &amp; 서약 제출 관리 시스템
+                </h2>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="btnReloadData" class="px-3 py-1.5 bg-paper-warm border border-navy/20 rounded-md text-xs font-medium text-navy hover:bg-navy/5">
+                  <i class="fa-solid fa-arrows-rotate mr-1"></i> 새로고침
+                </button>
+                <button id="btnExportCSV" class="px-3 py-1.5 bg-sage text-white rounded-md text-xs font-medium hover:bg-sage-dark">
+                  <i class="fa-solid fa-file-excel mr-1"></i> CSV 내보내기
+                </button>
+                <button id="btnClearData" class="px-2.5 py-1.5 bg-coral/10 text-coral rounded-md text-xs font-medium hover:bg-coral/20">
+                  <i class="fa-solid fa-trash-can mr-1"></i> 초기화
+                </button>
+              </div>
+            </div>
+
+            <!-- DASHBOARD TABS -->
+            <div class="flex border-b border-navy/10 mt-4 overflow-x-auto text-xs sm:text-sm font-medium">
+              <button id="tabOverviewBtn" class="px-4 py-2.5 border-b-2 border-navy text-navy font-bold flex items-center gap-1.5 shrink-0">
+                <i class="fa-solid fa-chart-pie"></i> 전체 제출 현황
+              </button>
+              <button id="tabThresholdBtn" class="px-4 py-2.5 border-b-2 border-transparent text-ink-soft hover:text-navy flex items-center gap-1.5 shrink-0">
+                <i class="fa-solid fa-triangle-exclamation text-coral"></i> 기준점수 이하 집중 지도 명단
+                <span id="thresholdBadgeCount" class="px-1.5 py-0.2 rounded-full bg-coral text-white text-[10px] font-bold">0</span>
+              </button>
+              <button id="tabClassSummaryBtn" class="px-4 py-2.5 border-b-2 border-transparent text-ink-soft hover:text-navy flex items-center gap-1.5 shrink-0">
+                <i class="fa-solid fa-school"></i> 학급별 제출 요약
+              </button>
+            </div>
+          </div>
+
+          <!-- SUMMARY STAT CARDS -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="bg-white p-4 rounded-lg border border-navy/15 shadow-sm">
+              <p class="text-xs text-ink-soft font-medium">총 서약/응시 완료</p>
+              <p id="statTotalStudents" class="font-batang font-bold text-3xl text-navy mt-1">0<span class="text-sm font-sans font-normal text-ink-soft">명</span></p>
+            </div>
+            <div class="bg-white p-4 rounded-lg border border-navy/15 shadow-sm">
+              <p class="text-xs text-ink-soft font-medium">평균 학교폭력 인지지수</p>
+              <p id="statAvgIndex" class="font-batang font-bold text-3xl text-sage mt-1">0<span class="text-sm font-sans font-normal text-ink-soft">%</span></p>
+            </div>
+            <div class="bg-white p-4 rounded-lg border border-navy/15 shadow-sm">
+              <p class="text-xs text-coral font-medium font-semibold">기준점수 이하 (관심 필요)</p>
+              <p id="statBelowCount" class="font-batang font-bold text-3xl text-coral mt-1">0<span class="text-sm font-sans font-normal text-ink-soft">명</span></p>
+            </div>
+            <div class="bg-white p-4 rounded-lg border border-navy/15 shadow-sm">
+              <p class="text-xs text-ink-soft font-medium">우수 지킴이 비율 (90%↑)</p>
+              <p id="statHighPct" class="font-batang font-bold text-3xl text-gold-dark mt-1">0<span class="text-sm font-sans font-normal text-ink-soft">%</span></p>
+            </div>
+          </div>
+
+
+          <!-- ========================================================================= -->
+          <!-- TAB 1: OVERVIEW & ALL STUDENTS LIST -->
+          <!-- ========================================================================= -->
+          <div id="tabOverview" class="space-y-4">
+            
+            <!-- Filters -->
+            <div class="bg-white p-4 rounded-lg border border-navy/15 flex flex-wrap gap-3 items-center">
+              <span class="text-xs font-bold text-navy shrink-0"><i class="fa-solid fa-filter mr-1"></i> 필터:</span>
+              <input id="filterSchool" type="text" placeholder="학교명 검색" class="text-xs px-2.5 py-1.5 border border-navy/20 rounded bg-paper outline-none w-32">
+              <input id="filterGrade" type="text" placeholder="학년 (예: 2)" class="text-xs px-2.5 py-1.5 border border-navy/20 rounded bg-paper outline-none w-24">
+              <input id="filterClass" type="text" placeholder="반 (예: 3)" class="text-xs px-2.5 py-1.5 border border-navy/20 rounded bg-paper outline-none w-24">
+              <input id="filterName" type="text" placeholder="학생 이름" class="text-xs px-2.5 py-1.5 border border-navy/20 rounded bg-paper outline-none w-28">
+              
+              <div class="ml-auto text-xs text-ink-soft">
+                총 <span id="filteredCount" class="font-bold text-navy">0</span>건 조회됨
+              </div>
+            </div>
+
+            <!-- Table -->
+            <div class="bg-white rounded-lg border border-navy/15 overflow-hidden shadow-sm">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-paper-warm text-navy font-bold border-b border-navy/15">
+                    <tr>
+                      <th class="p-3">학교</th>
+                      <th class="p-3">학년/반/번호</th>
+                      <th class="p-3">성명</th>
+                      <th class="p-3">서약</th>
+                      <th class="p-3">점수 (20점 만점)</th>
+                      <th class="p-3">인지지수</th>
+                      <th class="p-3">판정 등급</th>
+                      <th class="p-3">제출 일시</th>
+                      <th class="p-3 text-center">상세</th>
+                    </tr>
+                  </thead>
+                  <tbody id="overviewTableBody" class="divide-y divide-navy/10 text-ink">
+                    <!-- Dynamic Rows -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+
+          <!-- ========================================================================= -->
+          <!-- TAB 2: THRESHOLD & VULNERABLE / FOCUS LIST (기준점수 이하 명단 확인) -->
+          <!-- ========================================================================= -->
+          <div id="tabThreshold" class="hidden space-y-4">
+            
+            <!-- THRESHOLD CONTROLLER BANNER -->
+            <div class="bg-amber-bg/70 border border-amber/40 rounded-lg p-5 flex flex-wrap items-center justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-amber text-white flex items-center justify-center text-lg font-bold shrink-0">
+                  <i class="fa-solid fa-sliders"></i>
+                </div>
+                <div>
+                  <h3 class="font-bold text-navy text-sm sm:text-base">보호 &amp; 추가 지도 기준점수 설정</h3>
+                  <p class="text-xs text-ink-soft">설정한 기준 점수 이하의 학생 명단이 자동으로 선별되어 아래 목록에 표시됩니다.</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3 bg-white p-2 rounded-lg border border-amber/30">
+                <label class="text-xs font-bold text-navy">기준점수 선택:</label>
+                <select id="thresholdScoreSelect" class="text-xs font-bold text-navy bg-paper px-2.5 py-1.5 border border-navy/20 rounded outline-none">
+                  <option value="12">12점 이하 (60% 미만)</option>
+                  <option value="14" selected>14점 이하 (70% 미만)</option>
+                  <option value="16">16점 이하 (80% 미만)</option>
+                  <option value="18">18점 이하 (90% 미만)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- THRESHOLD LIST TABLE -->
+            <div class="bg-white rounded-lg border border-coral/30 overflow-hidden shadow-sm">
+              <div class="p-4 bg-coral-bg/50 border-b border-coral/20 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                  <i class="fa-solid fa-circle-exclamation text-coral"></i>
+                  <h4 class="font-bold text-navy text-sm">집중 관심 및 추가 지도 대상 학생 명단</h4>
+                </div>
+                <span id="thresholdNoticeBadge" class="text-xs px-2 py-0.5 rounded bg-coral text-white font-bold"></span>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-paper-warm text-navy font-bold border-b border-navy/15">
+                    <tr>
+                      <th class="p-3">학교 / 학년-반-번호</th>
+                      <th class="p-3">성명</th>
+                      <th class="p-3">획득 점수</th>
+                      <th class="p-3">인지지수</th>
+                      <th class="p-3">지도 필요 분야</th>
+                      <th class="p-3">교사 확인/상태</th>
+                      <th class="p-3">교사 메모</th>
+                      <th class="p-3 text-center">조치 관리</th>
+                    </tr>
+                  </thead>
+                  <tbody id="thresholdTableBody" class="divide-y divide-navy/10 text-ink">
+                    <!-- Dynamic Threshold Rows -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+
+
+          <!-- ========================================================================= -->
+          <!-- TAB 3: CLASS & GRADE SUMMARY -->
+          <!-- ========================================================================= -->
+          <div id="tabClassSummary" class="hidden space-y-4">
+            <div class="bg-white p-5 rounded-lg border border-navy/15 shadow-sm">
+              <h3 class="font-batang font-bold text-lg text-navy mb-2"><i class="fa-solid fa-layer-group text-gold mr-1.5"></i> 학년 및 반별 제출율 / 평균 점수 현황</h3>
+              <p class="text-xs text-ink-soft mb-4">각 학급별 참여 인원 및 평균 점수, 기준점수 이하 학생 비율을 한눈에 파악합니다.</p>
+              
+              <div id="classSummaryGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                <!-- Dynamic Class Cards -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="mt-8 pt-4 border-t border-navy/10 text-center text-xs text-ink-soft">
+      <p>학교폭력 예방 서약 &amp; 인지 진단 통합 관리 플랫폼 | 교사-학생 상호 연동형 운영 앱</p>
+    </footer>
+  </div>
+
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 1: STUDENT DETAIL INSPECTION MODAL -->
+  <!-- ========================================================================= -->
+  <div id="studentDetailModal" class="fixed inset-0 bg-navy/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
+    <div class="bg-white rounded-lg max-w-lg w-full p-6 border border-navy/20 shadow-xl relative max-h-[90vh] overflow-y-auto">
+      <button id="btnCloseModal" class="absolute top-4 right-4 text-ink-soft hover:text-navy text-lg">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="flex items-center gap-2 mb-1">
+        <span class="text-xs font-bold text-gold uppercase">Student Diagnostic Detail</span>
+      </div>
+      <h3 id="mStudentTitle" class="font-batang font-bold text-xl text-navy mb-4"></h3>
+
+      <!-- Profile Card -->
+      <div class="bg-paper-warm p-4 rounded-lg border border-navy/10 space-y-2 text-xs mb-4">
+        <div class="grid grid-cols-2 gap-2">
+          <div><strong class="text-ink-soft">소속:</strong> <span id="mSchool"></span></div>
+          <div><strong class="text-ink-soft">학번:</strong> <span id="mClassNum"></span></div>
+          <div><strong class="text-ink-soft">점수:</strong> <span id="mScore" class="font-bold text-navy"></span></div>
+          <div><strong class="text-ink-soft">판정:</strong> <span id="mTier"></span></div>
+        </div>
+        <div><strong class="text-ink-soft">서약 제출 여부:</strong> <span class="text-sage font-bold"><i class="fa-solid fa-circle-check"></i> 완료 (전자 서명 기록됨)</span></div>
+        <div><strong class="text-ink-soft">제출 일시:</strong> <span id="mTimestamp"></span></div>
+      </div>
+
+      <!-- Action Status Selector & Note Editor -->
+      <div class="space-y-3 bg-paper p-4 rounded-lg border border-navy/10 mb-5">
+        <h4 class="font-bold text-xs text-navy"><i class="fa-solid fa-clipboard-user mr-1"></i> 담임/업무담당자 조치 메모 기록</h4>
+        
+        <div>
+          <label class="block text-[11px] text-ink-soft mb-1 font-semibold">지도 진행 상태</label>
+          <select id="mStatusSelect" class="w-full text-xs p-2 bg-white border border-navy/20 rounded outline-none">
+            <option value="미확인">🔴 미확인</option>
+            <option value="확인완료">🟡 확인 완료 (관찰 중)</option>
+            <option value="상담예정">🔵 면담/상담 예정</option>
+            <option value="지도완료">🟢 지도 및 조치 완료</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[11px] text-ink-soft mb-1 font-semibold">교사 특이사항 및 지도 기록</label>
+          <textarea id="mTeacherNote" rows="3" placeholder="학생과 상담한 내용이나 추가 지도 특이사항을 적어주세요." class="w-full text-xs p-2 bg-white border border-navy/20 rounded outline-none resize-none"></textarea>
+        </div>
+
+        <button id="btnSaveNote" class="w-full py-2 bg-navy text-white text-xs rounded font-medium hover:bg-navy-light">
+          상태 및 메모 저장하기
+        </button>
+      </div>
+
+      <button id="btnConfirmCloseModal" class="w-full py-2.5 border border-navy/20 text-navy rounded-lg text-xs font-medium hover:bg-paper-warm">
+        닫기
+      </button>
+    </div>
+  </div>
+
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, getDocs, onSnapshot, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'school-violence-prevention-app';
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+    const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+    let db = null;
+    let auth = null;
+    let isCloudActive = false;
+
+    // Default 20 Questions Dataset
+    const QUESTIONS = [
+      {q:"다음 중 '학교폭력'에 대한 법적 정의로 가장 정확한 것은?",
+       options:["학교 안에서만 발생하는 신체적 폭행만을 의미한다","학교 내외에서 학생을 대상으로 발생해 신체·정신 또는 재산상의 피해를 수반하는 행위를 말한다","성인이 학생에게 가하는 폭력만 해당한다","물리적인 폭행이 있어야만 성립한다"],
+       correct:1, ok:"맞아요. 학교폭력은 장소가 학교 안팎이든, 신체·정신·재산 중 어느 피해든 폭넓게 인정돼요.", no:"학교폭력은 장소를 가리지 않고, 신체적 피해뿐 아니라 정신적·재산적 피해도 포함하는 넓은 개념이에요."},
+      {q:"'따돌림'의 법적 정의에 가장 가까운 설명은?",
+       options:["한 명의 학생이 혼자서 하는 행동","2명 이상의 학생이 특정인이나 특정집단을 지속적·반복적으로 괴롭혀 고통을 느끼게 하는 행위","친구와 잠깐 다투는 것","선생님이 학생을 지도하는 것"],
+       correct:1, ok:"맞아요. 따돌림은 2명 이상이 특정인·특정집단을 지속적·반복적으로 공격해 고통을 주는 행위예요.", no:"따돌림은 2명 이상의 학생이 특정인이나 특정집단을 지속적·반복적으로 괴롭히는 행위를 말해요."},
+      {q:"다음 중 '사이버폭력'에 해당하지 않는 것은?",
+       options:["단체채팅방에서 특정 친구를 저격하는 글 올리기","친구의 동의 없이 딥페이크 영상을 제작해 퍼뜨리기","도서관에서 조용히 책 읽기","SNS로 공포심을 유발하는 메시지 반복해서 보내기"],
+       correct:2, ok:"맞아요. 조용히 책을 읽는 건 폭력과 무관한 일상 행동이에요.", no:"이건 사이버폭력이 아니에요. 나머지 셋은 모두 정보통신망을 이용해 상대에게 피해를 주는 사이버폭력 사례예요."},
+      {q:"다음 중 '언어폭력'에 해당하는 행위는?",
+       options:["친구의 생김새를 놀리며 별명을 지속적으로 부르는 행동","수업 시간에 발표하기","친구와 취미에 대해 대화하기","모둠 활동 역할을 정하기"],
+       correct:0, ok:"맞아요. 생김새를 놀리며 비하하는 표현을 반복하는 것은 모욕에 해당하는 언어폭력이에요.", no:"이건 언어폭력이 아니에요. 상대를 비하하는 말을 지속적으로 하는 행동이 언어폭력에 해당해요."},
+      {q:"'강요'에 해당하는 사례로 알맞은 것은?",
+       options:["친구에게 빵을 대신 사 오라고 강제로 시키는 행위(빵셔틀)","도움이 필요한 친구를 도와주는 것","함께 준비물을 나눠 쓰는 것","모둠 과제를 역할 분담하는 것"],
+       correct:0, ok:"맞아요. 의사에 반하는 행동을 강제로 시키는 '빵셔틀' 같은 행위는 강요에 해당해요.", no:"이건 강요에 해당해요. 상대의 의사에 반해 심부름이나 대행을 강제로 시키는 행동이 강요예요."},
+      {q:"'금품갈취(공갈)'에 해당하는 행위는?",
+       options:["친구에게 물건을 빌려주는 것","돌려줄 생각 없이 친구에게 돈을 요구하는 행위","서로 물건을 교환하는 것","친구에게 선물을 주는 것"],
+       correct:1, ok:"맞아요. 돌려줄 생각 없이 돈이나 물건을 요구하는 행위는 금품갈취예요.", no:"이건 금품갈취예요. 돌려줄 생각 없이 돈을 요구하거나 빌린 물건을 돌려주지 않는 행위가 여기에 해당해요."},
+      {q:"'성폭력'에 해당할 수 있는 행위는?",
+       options:["상대방의 동의 없이 신체 사진을 촬영하는 행위","체육 시간에 함께 운동하는 것","친구와 안부를 묻는 것","단체 사진을 촬영하는 것"],
+       correct:0, ok:"맞아요. 동의 없이 신체를 촬영하는 행위는 성적 수치심을 주는 성폭력에 해당할 수 있어요.", no:"이 행위는 성폭력에 해당할 수 있어요. 상대의 동의 없이 신체를 촬영하는 것은 심각한 인권 침해예요."},
+      {q:"딥페이크 기술로 친구의 얼굴을 합성한 영상을 만들어 퍼뜨리는 행위는?",
+       options:["해당 사항 없음, 기술 활용일 뿐이다","사이버폭력에 해당하며 상황에 따라 성폭력에도 해당할 수 있다","예술 활동으로 인정된다","개인의 창작 자유이므로 문제 되지 않는다"],
+       correct:1, ok:"맞아요. 동의 없는 딥페이크 제작·유포는 사이버폭력이며, 성적인 내용이라면 성폭력에도 해당할 수 있는 심각한 범죄예요.", no:"이건 심각한 사이버폭력이며 성폭력에도 해당할 수 있어요. 동의 없이 얼굴이나 신체를 합성하는 것은 절대 해서는 안 되는 행위예요."},
+      {q:"친구를 장난이라고 여기며 살짝 밀치거나 꼬집는 행동은?",
+       options:["장난이므로 전혀 문제가 되지 않는다","상대방이 폭력으로 인식한다면 학교폭력이 될 수 있다","친한 사이에서만 예외적으로 허용된다","아무도 신경 쓰지 않으면 괜찮다"],
+       correct:1, ok:"맞아요. 장난을 빙자한 꼬집기나 밀치기도 상대가 폭력으로 느낀다면 학교폭력이 될 수 있어요.", no:"'장난'이라는 말로 넘어갈 수 없어요. 상대가 고통이나 불쾌감을 느꼈다면 학교폭력이 될 수 있어요."},
+      {q:"학교폭력의 가해자가 같은 학교 학생이 아닌 경우에 대한 설명으로 옳은 것은?",
+       options:["가해자가 학생이 아니면 학교폭력에 해당하지 않는다","가해자가 학생이 아니어도 피해 학생에 대한 보호조치가 이루어질 수 있다","학교는 아무 조치도 할 수 없다","경찰만 처리할 수 있고 학교는 관여하지 않는다"],
+       correct:1, ok:"맞아요. 가해자가 학생이 아니더라도 필요한 경우 피해 학생을 보호하는 조치가 이루어질 수 있어요.", no:"가해자가 학생이 아니어도 피해 학생 보호조치는 이루어질 수 있어요. 학교가 완전히 손을 놓는 건 아니에요."},
+      {q:"친구가 SNS 단체채팅방에 강제로 초대되어 여러 명에게 욕설을 듣고 있다면 이는 어떤 유형에 해당할까요?",
+       options:["사이버폭력","단순한 대화","정보 공유","친목 활동"],
+       correct:0, ok:"맞아요. 온라인 공간에서 여러 명이 한 사람을 몰아가며 욕하는 것은 명백한 사이버폭력이에요.", no:"이건 사이버폭력이에요. 온라인이라고 해서 괜찮은 게 아니라, 오히려 더 넓게 퍼지고 오래 남을 수 있어요."},
+      {q:"다음 중 학교폭력에 해당하지 않는 것은?",
+       options:["친구와 의견이 달라 예의를 지키며 토론하는 것","여러 명이 한 친구를 계속 따돌리는 것","친구에게 심부름을 강요하는 것","친구의 사진을 몰래 찍어 유포하는 것"],
+       correct:0, ok:"맞아요. 예의를 지키는 토론 자체는 학교폭력이 아니에요. 다만 그 과정에서 상대를 모욕하면 문제가 될 수 있어요.", no:"정중한 토론은 학교폭력이 아니에요. 나머지 셋은 모두 따돌림·강요·사이버폭력에 해당해요."},
+      {q:"친구에 대한 이야기가 사실이더라도, 다른 사람들 앞에서 그 친구가 창피해할 만한 내용을 자세히 퍼뜨리면?",
+       options:["사실이므로 전혀 문제 되지 않는다","사실이어도 명예훼손에 해당해 문제가 될 수 있다","재미있으면 괜찮다","친한 사이라면 문제 없다"],
+       correct:1, ok:"맞아요. 내용이 사실이더라도 다른 사람 앞에서 창피를 주는 이야기를 퍼뜨리면 명예훼손에 해당할 수 있어요.", no:"사실이라도 문제가 될 수 있어요. 오히려 허위 사실을 퍼뜨리면 더 무겁게 처벌될 수 있다는 점도 함께 기억해 두세요."},
+      {q:"학교폭력을 목격했을 때 가장 바람직한 행동은?",
+       options:["못 본 척 지나간다","함께 구경하며 즐긴다","선생님이나 믿을 수 있는 어른에게 알린다","SNS에 영상을 올려 퍼뜨린다"],
+       correct:2, ok:"맞아요. 목격자가 어른에게 알리는 순간, 피해 학생에게는 큰 힘이 돼요.", no:"지나치거나 함께 구경하는 것도 방관과 동조가 될 수 있어요. 믿을 수 있는 어른에게 알리는 게 가장 안전한 행동이에요."},
+      {q:"학교폭력을 당하고 있다면 가장 먼저 해야 할 일은?",
+       options:["혼자 참고 넘어간다","더 세게 맞서 싸운다","믿을 수 있는 어른에게 이야기한다","학교에 나가지 않는다"],
+       correct:2, ok:"맞아요. 혼자 견디지 않아도 돼요. 믿을 수 있는 어른에게 이야기하는 것이 문제 해결의 첫걸음이에요.", no:"혼자 참거나 폭력으로 맞서는 건 상황을 더 어렵게 만들 수 있어요. 믿을 수 있는 어른에게 알리는 게 가장 안전해요."},
+      {q:"학교폭력 관련 상담과 신고를 할 수 있는 국번 없는 전화번호는?",
+       options:["112","119","117","1388"],
+       correct:2, ok:"맞아요. 117은 학교폭력 신고·상담 전용 전화로, 24시간 언제든 도움을 받을 수 있어요.", no:"학교폭력 관련 신고와 상담은 117번이에요. 112는 범죄 신고, 119는 응급구조 전화라는 것도 함께 기억해 두면 좋아요."},
+      {q:"다음 중 '따돌림'의 사례로 알맞은 것은?",
+       options:["친구를 의도적으로 계속 피하고 무리에 끼워주지 않는 행동","함께 급식을 먹는 것","조별 과제를 함께 하는 것","생일을 축하해 주는 것"],
+       correct:0, ok:"맞아요. 의도적·반복적으로 배제하고 소외시키는 행동이 따돌림이에요.", no:"이게 따돌림 사례예요. 겉으로 때리거나 욕하지 않아도, 의도적으로 배제하는 것 자체가 학교폭력이에요."},
+      {q:"휴대폰으로 반복해서 공포심이나 불안감을 주는 문자나 영상을 보내는 행위는?",
+       options:["사이버폭력에 해당한다","단순한 연락일 뿐이다","친목 다지기 활동이다","문제 되지 않는다"],
+       correct:0, ok:"맞아요. 공포심이나 불안감을 유발하는 내용을 반복적으로 보내는 것은 사이버폭력이에요.", no:"이건 사이버폭력이에요. 반복적으로 공포심·불안감을 주는 문자나 영상 전송도 명백한 학교폭력 유형이에요."},
+      {q:"우리 반에서 학교폭력을 예방하기 위한 좋은 방법은?",
+       options:["서로 다른 점을 놀림거리로 삼는다","새로 전학 온 친구를 무시한다","서로 다름을 인정하고 배려하는 분위기를 만든다","힘이 센 친구의 말을 무조건 따른다"],
+       correct:2, ok:"맞아요. 서로 다름을 인정하고 배려하는 반 분위기가 학교폭력을 가장 근본적으로 예방하는 방법이에요.", no:"이 선택지들은 오히려 학교폭력을 키울 수 있어요. 다름을 인정하고 배려하는 분위기가 가장 좋은 예방법이에요."},
+      {q:"학교폭력 예방 교육에서 강조하는 내용으로 옳은 것은?",
+       options:["사소한 괴롭힘이나 장난이라고 여겨지는 행동도 학교폭력이 될 수 있다","학교 밖에서 일어난 일은 학교폭력이 아니다","신체적 폭력만 학교폭력이다","가해자가 어른이면 학교폭력이 아니다"],
+       correct:0, ok:"맞아요. 사소해 보이거나 장난이라고 여겨지는 행동도 상대에게 고통을 준다면 학교폭력이 될 수 있다는 걸 꼭 기억해요.", no:"학교폭력은 장소나 가해자와 상관없이 폭넓게 인정돼요. 사소해 보이는 행동도 학교폭력이 될 수 있다는 점이 핵심이에요."}
+    ];
+
+    const TEACHER_CODE = "0000"; // Default Password
+
+    // State Variables
+    let allSubmissions = [];
+    let currentQ = 0;
+    let currentScore = 0;
+    let quizAnswered = false;
+    let activeThresholdScore = 14;
+    let studentData = { school: "", grade: "", cls: "", number: "", name: "" };
+    let selectedStudentIdForModal = null;
+
+    // Element Helper
+    const el = id => document.getElementById(id);
+
+    async function initFirebase() {
+      if (!firebaseConfig) {
+        console.warn("Firebase Config missing. Falling back to local memory storage.");
+        updateSyncBadge(false);
+        return;
+      }
+      try {
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (initialAuthToken) {
+          await signInWithCustomToken(auth, initialAuthToken);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        isCloudActive = true;
+        updateSyncBadge(true);
+
+        // Firestore Realtime Listener (Strict Rule 1 Path)
+        const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'submissions');
+        onSnapshot(colRef, (snapshot) => {
+          const list = [];
+          snapshot.forEach(doc => {
+            list.push({ id: doc.id, ...doc.data() });
+          });
+          allSubmissions = list;
+          renderTeacherDashboard();
+        }, (err) => {
+          console.error("Firestore Listen error:", err);
+          updateSyncBadge(false);
+        });
+
+      } catch (err) {
+        console.error("Firebase init failed:", err);
+        isCloudActive = false;
+        updateSyncBadge(false);
+      }
+    }
+
+    function updateSyncBadge(online) {
+      const badge = el('syncBadge');
+      if (online) {
+        badge.className = "inline-flex items-center px-2 py-0.5 rounded text-xs font-normal bg-emerald-100 text-emerald-800 border border-emerald-300";
+        badge.innerHTML = '<i class="fa-solid fa-cloud-check mr-1 text-[10px]"></i> 실시간 연동';
+      } else {
+        badge.className = "inline-flex items-center px-2 py-0.5 rounded text-xs font-normal bg-amber-100 text-amber-800 border border-amber-300";
+        badge.innerHTML = '<i class="fa-solid fa-database mr-1 text-[10px]"></i> 로컬 저장 모드';
+      }
+    }
+
+    async function saveRecord(record) {
+      if (isCloudActive && db) {
+        try {
+          const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'submissions', record.id);
+          await setDoc(docRef, record);
+          return true;
+        } catch (e) {
+          console.error("Cloud save failed:", e);
+        }
+      }
+      // Fallback
+      allSubmissions.push(record);
+      renderTeacherDashboard();
+      return true;
+    }
+
+    async function updateTeacherNote(recordId, status, note) {
+      const idx = allSubmissions.findIndex(item => item.id === recordId);
+      if (idx !== -1) {
+        allSubmissions[idx].teacherStatus = status;
+        allSubmissions[idx].teacherNote = note;
+      }
+
+      if (isCloudActive && db) {
+        try {
+          const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'submissions', recordId);
+          await updateDoc(docRef, { teacherStatus: status, teacherNote: note });
+        } catch (e) {
+          console.error("Cloud update failed:", e);
+        }
+      }
+      renderTeacherDashboard();
+    }
+
+    const navStudentBtn = el('navStudentBtn');
+    const navTeacherBtn = el('navTeacherBtn');
+    const studentContainer = el('studentContainer');
+    const teacherContainer = el('teacherContainer');
+
+    navStudentBtn.addEventListener('click', () => {
+      navStudentBtn.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-md transition-all bg-navy text-white shadow-sm font-semibold";
+      navTeacherBtn.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-md text-ink-soft hover:text-navy transition-all";
+      studentContainer.classList.remove('hidden');
+      teacherContainer.classList.add('hidden');
+    });
+
+    navTeacherBtn.addEventListener('click', () => {
+      navTeacherBtn.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-md transition-all bg-navy text-white shadow-sm font-semibold";
+      navStudentBtn.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-md text-ink-soft hover:text-navy transition-all";
+      studentContainer.classList.add('hidden');
+      teacherContainer.classList.remove('hidden');
+    });
+
+    const fSchool = el('fSchool');
+    const fGrade = el('fGrade');
+    const fClass = el('fClass');
+    const fNumber = el('fNumber');
+    const fName = el('fName');
+    const agreeCheck = el('agreeCheck');
+    const btnSign = el('btnSign');
+    const signPreview = el('signPreview');
+
+    function checkPledgeValid() {
+      const name = fName.value.trim();
+      if (name) {
+        signPreview.innerHTML = `<span class="font-hand text-2xl text-navy font-bold">${name}</span>`;
+      } else {
+        signPreview.innerHTML = `<span class="text-ink-soft/40 text-xs">이름을 입력하면 흘림체 서명이 표시됩니다.</span>`;
+      }
+
+      const isReady = fSchool.value.trim() && fGrade.value && fClass.value && fNumber.value && name && agreeCheck.checked;
+      btnSign.disabled = !isReady;
+    }
+
+    [fSchool, fGrade, fClass, fNumber, fName, agreeCheck].forEach(elem => {
+      elem.addEventListener('input', checkPledgeValid);
+      elem.addEventListener('change', checkPledgeValid);
+    });
+
+    btnSign.addEventListener('click', () => {
+      studentData = {
+        school: fSchool.value.trim(),
+        grade: fGrade.value,
+        cls: fClass.value.trim(),
+        number: fNumber.value.trim(),
+        name: fName.value.trim()
+      };
+
+      el('signedMsg').innerHTML = `<strong>${studentData.school} ${studentData.grade}학년 ${studentData.cls}반 ${studentData.number}번 ${studentData.name}</strong> 학생의 서약이 정상 제출되었습니다.<br>이어서 20문항의 인지 진단 퀴즈에 참여해 주세요.`;
+
+      el('stepPledge').classList.add('hidden');
+      el('stepSigned').classList.remove('hidden');
+    });
+
+    el('btnStartQuiz').addEventListener('click', () => {
+      currentQ = 0;
+      currentScore = 0;
+      el('stepSigned').classList.add('hidden');
+      el('stepQuiz').classList.remove('hidden');
+      renderQuizProgress();
+      renderQuizQuestion();
+    });
+
+
+    function renderQuizProgress() {
+      const dotsWrap = el('quizProgressDots');
+      dotsWrap.innerHTML = '';
+      QUESTIONS.forEach((_, i) => {
+        const dot = document.createElement('div');
+        dot.className = `w-2.5 h-2.5 rounded-full transition-all ${
+          i < currentQ ? 'bg-sage' : i === currentQ ? 'bg-gold ring-2 ring-gold/40' : 'bg-navy/15'
+        }`;
+        dotsWrap.appendChild(dot);
+      });
+    }
+
+    function renderQuizQuestion() {
+      quizAnswered = false;
+      const q = QUESTIONS[currentQ];
+      el('qEyebrow').textContent = `문제 ${currentQ + 1} / ${QUESTIONS.length}`;
+      el('qText').textContent = q.q;
+
+      const wrap = el('qOptionsWrap');
+      wrap.innerHTML = '';
+
+      q.options.forEach((opt, idx) => {
+        const b = document.createElement('button');
+        b.className = "w-full text-left p-3.5 rounded-lg border border-navy/20 bg-white hover:bg-paper-warm text-xs sm:text-sm text-ink transition-all";
+        b.textContent = `${idx + 1}. ${opt}`;
+        b.addEventListener('click', () => handleSelectOption(idx));
+        wrap.appendChild(b);
+      });
+
+      el('qFeedback').className = "hidden rounded-lg p-4 text-xs sm:text-sm leading-relaxed mb-4";
+      el('btnNextQ').classList.add('hidden');
+    }
+
+    function handleSelectOption(idx) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+
+      const q = QUESTIONS[currentQ];
+      const buttons = el('qOptionsWrap').querySelectorAll('button');
+      const isCorrect = (idx === q.correct);
+
+      if (isCorrect) currentScore++;
+
+      buttons.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === q.correct) {
+          btn.className = "w-full text-left p-3.5 rounded-lg border-2 border-sage bg-sage-bg text-sage-dark font-bold text-xs sm:text-sm";
+        } else if (i === idx) {
+          btn.className = "w-full text-left p-3.5 rounded-lg border-2 border-coral bg-coral-bg text-coral-dark font-bold text-xs sm:text-sm";
+        } else {
+          btn.className = "w-full text-left p-3.5 rounded-lg border border-navy/10 bg-gray-50 text-ink-soft/50 text-xs sm:text-sm";
+        }
+      });
+
+      const fb = el('qFeedback');
+      fb.classList.remove('hidden');
+      if (isCorrect) {
+        fb.className = "rounded-lg p-4 text-xs sm:text-sm leading-relaxed mb-4 bg-sage-bg text-sage-dark border border-sage/30";
+        fb.innerHTML = `<p class="font-bold mb-1"><i class="fa-solid fa-circle-check"></i> 정답입니다!</p><p>${q.ok}</p>`;
+      } else {
+        fb.className = "rounded-lg p-4 text-xs sm:text-sm leading-relaxed mb-4 bg-coral-bg text-coral-dark border border-coral/30";
+        fb.innerHTML = `<p class="font-bold mb-1"><i class="fa-solid fa-circle-xmark"></i> 다시 확인해 보세요.</p><p>${q.no}</p>`;
+      }
+
+      el('btnNextQ').classList.remove('hidden');
+      renderQuizProgress();
+    }
+
+    el('btnNextQ').addEventListener('click', () => {
+      currentQ++;
+      if (currentQ >= QUESTIONS.length) {
+        finishStudentQuiz();
+      } else {
+        renderQuizProgress();
+        renderQuizQuestion();
+      }
+    });
+
+
+    async function finishStudentQuiz() {
+      el('stepQuiz').classList.add('hidden');
+      el('stepResult').classList.remove('hidden');
+
+      const pct = Math.round((currentScore / QUESTIONS.length) * 100);
+      el('resScore').textContent = currentScore;
+      el('resPct').textContent = `${pct}%`;
+      el('resBarFill').style.width = `${pct}%`;
+
+      const badge = el('resBadge');
+      let msg = "";
+      let tierLabel = "";
+
+      if (pct >= 90) {
+        tierLabel = "학교폭력 안전지킴이 (최우수)";
+        badge.className = "inline-block mt-2 px-4 py-1 rounded-full text-xs font-bold bg-sage-bg text-sage-dark border border-sage/30";
+        msg = "훌륭합니다! 학교폭력의 다양한 유형과 올바른 대처법을 완벽히 이해하고 있습니다. 우리 반 평화 지킴이 역할을 해 주세요!";
+      } else if (pct >= 70) {
+        tierLabel = "우수 인지 등급";
+        badge.className = "inline-block mt-2 px-4 py-1 rounded-full text-xs font-bold bg-gold-soft text-gold-dark border border-gold/30";
+        msg = "잘했습니다! 대부분의 내용을 잘 알고 있습니다. 틀린 문제를 다시 한 번 정독하며 배운 내용을 실천해 보세요.";
+      } else if (pct >= 50) {
+        tierLabel = "보통 (추가 관심 필요)";
+        badge.className = "inline-block mt-2 px-4 py-1 rounded-full text-xs font-bold bg-amber-bg text-amber border border-amber/30";
+        msg = "조금 더 학습이 필요합니다. 사소한 장난이나 온라인 언어 사용도 상대방에게 큰 상처가 될 수 있음을 인지해 주세요.";
+      } else {
+        tierLabel = "집중 지도 및 교육 필요";
+        badge.className = "inline-block mt-2 px-4 py-1 rounded-full text-xs font-bold bg-coral-bg text-coral-dark border border-coral/30";
+        msg = "학교폭력 예방에 대한 추가 학습이 권장됩니다. 담임선생님 또는 학교폭력 담당선생님과 함께 배운 내용을 다시 점검해 보아요.";
+      }
+
+      badge.textContent = tierLabel;
+      el('resMsg').textContent = msg;
+
+      el('resName').textContent = `${studentData.name} 학생`;
+      el('resSub').textContent = `${studentData.school} · ${studentData.grade}학년 ${studentData.cls}반 ${studentData.number}번`;
+      el('resInitial').textContent = studentData.name ? studentData.name.charAt(0) : "名";
+
+      // Build Submission Record
+      const record = {
+        id: `${Date.now()}-${Math.random().toString(36).substr(2, 6)}`,
+        school: studentData.school,
+        grade: studentData.grade,
+        cls: studentData.cls,
+        number: studentData.number,
+        name: studentData.name,
+        score: currentScore,
+        total: QUESTIONS.length,
+        pct: pct,
+        tier: tierLabel,
+        pledgeCompleted: true,
+        teacherStatus: pct <= 70 ? "미확인" : "확인완료",
+        teacherNote: "",
+        timestamp: new Date().toISOString()
+      };
+
+      const saved = await saveRecord(record);
+      if (saved) {
+        el('resSaveStatus').className = "text-xs text-center text-sage font-medium mb-6 flex items-center justify-center gap-1.5";
+        el('resSaveStatus').innerHTML = '<i class="fa-solid fa-circle-check"></i> 선생님 시스템에 성공적으로 제출 연동되었습니다.';
+      } else {
+        el('resSaveStatus').className = "text-xs text-center text-coral font-medium mb-6 flex items-center justify-center gap-1.5";
+        el('resSaveStatus').innerHTML = '<i class="fa-solid fa-circle-exclamation"></i> 저장 중 오류가 발생했습니다.';
+      }
+    }
+
+    el('btnRetryQuiz').addEventListener('click', () => {
+      el('stepResult').classList.add('hidden');
+      el('stepSigned').classList.remove('hidden');
+    });
+
+    el('btnGoTeacherNotice').addEventListener('click', () => {
+      navTeacherBtn.click();
+    });
+
+
+    const teacherPassInput = el('teacherPassInput');
+    const btnTeacherAuth = el('btnTeacherAuth');
+    const teacherGate = el('teacherGate');
+    const teacherDashboard = el('teacherDashboard');
+
+    btnTeacherAuth.addEventListener('click', () => {
+      if (teacherPassInput.value === TEACHER_CODE) {
+        teacherGate.classList.add('hidden');
+        teacherDashboard.classList.remove('hidden');
+        renderTeacherDashboard();
+      } else {
+        teacherPassInput.value = '';
+        teacherPassInput.placeholder = "비밀번호 불일치!";
+        teacherPassInput.classList.add('border-coral');
+      }
+    });
+
+    el('btnBackToStudent').addEventListener('click', () => {
+      navStudentBtn.click();
+    });
+
+    // Dashboard Tabs Switching Logic
+    const tabOverviewBtn = el('tabOverviewBtn');
+    const tabThresholdBtn = el('tabThresholdBtn');
+    const tabClassSummaryBtn = el('tabClassSummaryBtn');
+
+    const tabOverview = el('tabOverview');
+    const tabThreshold = el('tabThreshold');
+    const tabClassSummary = el('tabClassSummary');
+
+    function setActiveTab(activeBtn, activeSection) {
+      [tabOverviewBtn, tabThresholdBtn, tabClassSummaryBtn].forEach(b => {
+        b.className = "px-4 py-2.5 border-b-2 border-transparent text-ink-soft hover:text-navy flex items-center gap-1.5 shrink-0";
+      });
+      activeBtn.className = "px-4 py-2.5 border-b-2 border-navy text-navy font-bold flex items-center gap-1.5 shrink-0";
+
+      [tabOverview, tabThreshold, tabClassSummary].forEach(s => s.classList.add('hidden'));
+      activeSection.classList.remove('hidden');
+    }
+
+    tabOverviewBtn.addEventListener('click', () => setActiveTab(tabOverviewBtn, tabOverview));
+    tabThresholdBtn.addEventListener('click', () => setActiveTab(tabThresholdBtn, tabThreshold));
+    tabClassSummaryBtn.addEventListener('click', () => setActiveTab(tabClassSummaryBtn, tabClassSummary));
+
+    el('thresholdScoreSelect').addEventListener('change', (e) => {
+      activeThresholdScore = parseInt(e.target.value, 10);
+      renderTeacherDashboard();
+    });
+
+
+    function renderTeacherDashboard() {
+      if (teacherDashboard.classList.contains('hidden')) return;
+
+      const totalCount = allSubmissions.length;
+      el('statTotalStudents').innerHTML = `${totalCount}<span class="text-sm font-sans font-normal text-ink-soft">명</span>`;
+
+      const avgPct = totalCount ? Math.round(allSubmissions.reduce((s, r) => s + r.pct, 0) / totalCount) : 0;
+      el('statAvgIndex').innerHTML = `${avgPct}<span class="text-sm font-sans font-normal text-ink-soft">%</span>`;
+
+      // Threshold Filtering
+      const belowThresholdList = allSubmissions.filter(r => r.score <= activeThresholdScore);
+      el('statBelowCount').innerHTML = `${belowThresholdList.length}<span class="text-sm font-sans font-normal text-ink-soft">명</span>`;
+      el('thresholdBadgeCount').textContent = belowThresholdList.length;
+      el('thresholdNoticeBadge').textContent = `기준점수 ${activeThresholdScore}점 이하: ${belowThresholdList.length}명 선별됨`;
+
+      const highCount = allSubmissions.filter(r => r.pct >= 90).length;
+      const highPct = totalCount ? Math.round((highCount / totalCount) * 100) : 0;
+      el('statHighPct').innerHTML = `${highPct}<span class="text-sm font-sans font-normal text-ink-soft">%</span>`;
+
+      // Render Overview Table with Filters
+      renderOverviewTable();
+
+      // Render Threshold Table
+      renderThresholdTable(belowThresholdList);
+
+      // Render Class Summary Cards
+      renderClassSummaryGrid();
+    }
+
+    // Filter Listeners
+    ['filterSchool', 'filterGrade', 'filterClass', 'filterName'].forEach(id => {
+      el(id).addEventListener('input', renderOverviewTable);
+    });
+
+    function renderOverviewTable() {
+      const sch = el('filterSchool').value.trim().toLowerCase();
+      const gr = el('filterGrade').value.trim();
+      const cl = el('filterClass').value.trim();
+      const nm = el('filterName').value.trim().toLowerCase();
+
+      let list = allSubmissions.filter(r => 
+        (!sch || (r.school || '').toLowerCase().includes(sch)) &&
+        (!gr || String(r.grade) === gr) &&
+        (!cl || String(r.cls) === cl) &&
+        (!nm || (r.name || '').toLowerCase().includes(nm))
+      );
+
+      list.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+      el('filteredCount').textContent = list.length;
+
+      const tbody = el('overviewTableBody');
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="p-8 text-center text-ink-soft">제출된 진단 데이터가 없습니다.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(r => {
+        const dt = new Date(r.timestamp);
+        const dtStr = `${dt.getFullYear()}.${String(dt.getMonth()+1).padStart(2,'0')}.${String(dt.getDate()).padStart(2,'0')} ${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}`;
+        
+        let badgeCls = "bg-gray-100 text-gray-700";
+        if (r.pct >= 90) badgeCls = "bg-sage-bg text-sage-dark font-bold";
+        else if (r.pct >= 70) badgeCls = "bg-gold-soft text-gold-dark font-bold";
+        else if (r.pct >= 50) badgeCls = "bg-amber-bg text-amber font-bold";
+        else badgeCls = "bg-coral-bg text-coral-dark font-bold";
+
+        return `
+          <tr class="hover:bg-paper-warm/50">
+            <td class="p-3 font-semibold text-navy">${escapeHtml(r.school)}</td>
+            <td class="p-3">${escapeHtml(r.grade)}학년 ${escapeHtml(r.cls)}반 ${escapeHtml(r.number)}번</td>
+            <td class="p-3 font-bold">${escapeHtml(r.name)}</td>
+            <td class="p-3 text-sage font-bold"><i class="fa-solid fa-circle-check"></i> 완료</td>
+            <td class="p-3 font-bold text-navy">${r.score} / ${r.total}점</td>
+            <td class="p-3 font-semibold">${r.pct}%</td>
+            <td class="p-3"><span class="px-2 py-0.5 rounded text-[11px] ${badgeCls}">${escapeHtml(r.tier)}</span></td>
+            <td class="p-3 text-ink-soft">${dtStr}</td>
+            <td class="p-3 text-center">
+              <button onclick="window.openModal('${r.id}')" class="px-2 py-1 bg-navy text-white rounded text-[11px] hover:bg-navy-light">
+                조회/기록
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderThresholdTable(belowList) {
+      const tbody = el('thresholdTableBody');
+      if (belowList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-sage font-medium"><i class="fa-solid fa-circle-check text-base mr-1"></i> 현재 설정된 기준점수(${activeThresholdScore}점) 이하의 주의/집중 지도 필요 학생이 없습니다!</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = belowList.map(r => {
+        let statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] bg-coral/20 text-coral font-bold">🔴 미확인</span>`;
+        if (r.teacherStatus === '확인완료') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] bg-amber/20 text-amber font-bold">🟡 관찰 중</span>`;
+        if (r.teacherStatus === '상담예정') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] bg-blue-100 text-blue-800 font-bold">🔵 상담 예정</span>`;
+        if (r.teacherStatus === '지도완료') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] bg-sage-bg text-sage-dark font-bold">🟢 지도 완료</span>`;
+
+        return `
+          <tr class="hover:bg-coral-bg/20 bg-coral-bg/10">
+            <td class="p-3 font-semibold text-navy">${escapeHtml(r.school)}<br><span class="text-ink-soft text-[11px]">${escapeHtml(r.grade)}학년 ${escapeHtml(r.cls)}반 ${escapeHtml(r.number)}번</span></td>
+            <td class="p-3 font-bold text-coral-dark text-sm">${escapeHtml(r.name)}</td>
+            <td class="p-3 font-bold text-coral">${r.score}점 / ${r.total}점</td>
+            <td class="p-3 font-bold">${r.pct}%</td>
+            <td class="p-3 text-ink-soft">학교폭력 개념 &amp; 대처 법령 이해 부족</td>
+            <td class="p-3">${statusBadge}</td>
+            <td class="p-3 text-ink-soft truncate max-w-[150px]">${escapeHtml(r.teacherNote || "기록 없음")}</td>
+            <td class="p-3 text-center">
+              <button onclick="window.openModal('${r.id}')" class="px-2.5 py-1 bg-coral text-white rounded text-[11px] font-medium hover:bg-coral-dark">
+                상담/조치
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderClassSummaryGrid() {
+      const grid = el('classSummaryGrid');
+      if (allSubmissions.length === 0) {
+        grid.innerHTML = `<p class="col-span-full text-center text-xs text-ink-soft py-6">제출된 데이터가 없어 요약 정보를 생성할 수 없습니다.</p>`;
+        return;
+      }
+
+      // Group by Grade and Class
+      const groups = {};
+      allSubmissions.forEach(r => {
+        const key = `${r.school}_${r.grade}학년_${r.cls}반`;
+        if (!groups[key]) groups[key] = [];
+        groups[key].push(r);
+      });
+
+      grid.innerHTML = Object.keys(groups).map(key => {
+        const list = groups[key];
+        const [sch, gr, cl] = key.split('_');
+        const count = list.length;
+        const avgScore = (list.reduce((s, r) => s + r.score, 0) / count).toFixed(1);
+        const lowCount = list.filter(r => r.score <= activeThresholdScore).length;
+
+        return `
+          <div class="bg-paper-warm/60 p-4 rounded-lg border border-navy/15 space-y-2">
+            <div class="flex justify-between items-center border-b border-navy/10 pb-2">
+              <span class="font-bold text-navy text-sm">${gr} ${cl}</span>
+              <span class="text-xs text-ink-soft">${sch}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs pt-1">
+              <div>제출 인원: <strong class="text-navy">${count}명</strong></div>
+              <div>평균 점수: <strong class="text-sage">${avgScore}점</strong></div>
+            </div>
+            ${lowCount > 0 ? `<div class="text-xs text-coral font-bold pt-1"><i class="fa-solid fa-triangle-exclamation"></i> 기준 이하 학생: ${lowCount}명</div>` : `<div class="text-xs text-sage font-medium pt-1"><i class="fa-solid fa-check"></i> 전원 인지지수 우수</div>`}
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.openModal = function(id) {
+      selectedStudentIdForModal = id;
+      const r = allSubmissions.find(item => item.id === id);
+      if (!r) return;
+
+      el('mStudentTitle').textContent = `${r.name} 학생 진단 상세 결과`;
+      el('mSchool').textContent = r.school;
+      el('mClassNum').textContent = `${r.grade}학년 ${r.cls}반 ${r.number}번`;
+      el('mScore').textContent = `${r.score} / ${r.total}점 (인지지수: ${r.pct}%)`;
+      el('mTier').textContent = r.tier;
+      
+      const dt = new Date(r.timestamp);
+      el('mTimestamp').textContent = `${dt.getFullYear()}.${dt.getMonth()+1}.${dt.getDate()} ${dt.getHours()}:${dt.getMinutes()}`;
+
+      el('mStatusSelect').value = r.teacherStatus || "미확인";
+      el('mTeacherNote').value = r.teacherNote || "";
+
+      el('studentDetailModal').classList.remove('hidden');
+    };
+
+    el('btnCloseModal').addEventListener('click', () => el('studentDetailModal').classList.add('hidden'));
+    el('btnConfirmCloseModal').addEventListener('click', () => el('studentDetailModal').classList.add('hidden'));
+
+    el('btnSaveNote').addEventListener('click', async () => {
+      if (!selectedStudentIdForModal) return;
+      const st = el('mStatusSelect').value;
+      const nt = el('mTeacherNote').value;
+
+      await updateTeacherNote(selectedStudentIdForModal, st, nt);
+      el('studentDetailModal').classList.add('hidden');
+    });
+
+    // CSV Export
+    el('btnExportCSV').addEventListener('click', () => {
+      if (allSubmissions.length === 0) return;
+      const header = ['학교', '학년', '반', '번호', '성명', '서약여부', '점수', '인지지수(%)', '판정', '지도상태', '교사메모', '제출일시'];
+      const rows = [header.join(',')];
+
+      allSubmissions.forEach(r => {
+        rows.push([
+          r.school, r.grade, r.cls, r.number, r.name,
+          '완료', r.score, r.pct, r.tier,
+          r.teacherStatus || '미확인',
+          (r.teacherNote || '').replace(/\n/g, ' '),
+          r.timestamp
+        ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+      });
+
+      const blob = new Blob(["\uFEFF" + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `학교폭력_예방서약_및_진단결과_${new Date().toISOString().slice(0,10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    // Reload Data
+    el('btnReloadData').addEventListener('click', () => {
+      renderTeacherDashboard();
+    });
+
+    // Clear Data Prompt (Using custom modal or simple confirm)
+    el('btnClearData').addEventListener('click', async () => {
+      if (!confirm('경고: 제출된 전체 학생 진단 데이터가 초기화됩니다. 계속하시겠습니까?')) return;
+      
+      if (isCloudActive && db) {
+        try {
+          const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'submissions');
+          const snap = await getDocs(colRef);
+          snap.forEach(async (d) => {
+            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'submissions', d.id));
+          });
+        } catch (e) { console.error(e); }
+      }
+      allSubmissions = [];
+      renderTeacherDashboard();
+    });
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    // Initialize App
+    window.onload = () => {
+      initFirebase();
+    };
+  </script>
+</body>
+</html>
